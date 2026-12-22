@@ -1,0 +1,77 @@
+# Anchored facts for git2docs: exact strings the docs must get right that are
+# not reliably extracted from the code. Every entry is re-resolved against its
+# source at generation time and dropped if the match is gone.
+
+facts:
+  seek_sdk:
+    minimum_runtime_version:
+      value: "4.2.0"
+      src: seekcamera/_clib.py:47
+      match: min_runtime_version_minor = 2
+      note: Major 4 and patch 0 are set at seekcamera/_clib.py:46 and :48. Older SDKs raise RuntimeError when the library is loaded.
+    library_dir_env_var:
+      value: SEEKTHERMAL_LIB_DIR
+      src: seekcamera/_clib.py:99
+      match: if "SEEKTHERMAL_LIB_DIR" in os.environ
+      note: When set, it is the only location tried; a failed load raises RuntimeError with no fallback (seekcamera/_clib.py:53-58 and :99-104).
+    linux_library:
+      value: libseekcamera.so
+      src: seekcamera/_clib.py:97
+      note: Used on every non-Windows OS. Without SEEKTHERMAL_LIB_DIR it is loaded by name through the system loader (seekcamera/_clib.py:107).
+    windows_library:
+      value: seekcamera.dll
+      src: seekcamera/_clib.py:51
+    windows_default_dir:
+      value: C:\Program Files\Seek Thermal\Seek Thermal SDK\<version>\x64-windows\lib
+      src: seekcamera/_clib.py:61
+      match: '"C:\\", "Program Files", "Seek Thermal", "Seek Thermal SDK"'
+      note: The version subdirectory and x64-windows/lib are appended at seekcamera/_clib.py:90.
+
+  package:
+    distribution_name:
+      value: seekcamera-python
+      src: setup.py:25
+      match: name="seekcamera-python"
+      note: The import name is seekcamera, not seekcamera_python (app.py:25).
+    tested_python_versions:
+      value: 3.6, 3.7, 3.8, 3.9
+      src: .github/workflows/main.yml:19
+      match: "python-version: [3.6, 3.7, 3.8, 3.9]"
+      note: CI only lints on these versions with flake8 and black (.github/workflows/main.yml:32-39); it runs no tests.
+    machine_specific_requirement:
+      value: -e /home/pi/seekcamera-python-1.2.0
+      src: requirements.txt:80
+      note: requirements.txt lists an editable install from a local path, so pip install -r requirements.txt fails where that directory does not exist.
+
+  web_app:
+    start_command:
+      value: python3 app.py
+      src: app.py:257
+      match: app.run(debug=True)
+      note: Starts Flask with debug mode on.
+    home_page:
+      value: /home
+      src: app.py:68
+      match: "@app.route('/home', methods=[\"GET\"])"
+      note: The only other route is /video (app.py:58). No route is defined for /.
+    color_codes:
+      value: 0=WHITE_HOT, 1=BLACK_HOT, 2=SPECTRA, 3=PRISM, 4=TYRIAN, 5=IRON, 6=AMBER, 7=HI, 8=GREEN, 9=USER_0, 10=USER_1, 11=USER_2, 12=USER_3, 13=USER_4
+      src: app.py:209-239
+      match: elif colorInt == "13"
+      note: Values of the color query parameter on /home and /video. Any other value falls back to TYRIAN (app.py:237-239).
+    shutter_mode:
+      value: SeekCameraShutterMode.MANUAL
+      src: app.py:206
+      match: renderer.camera.shutter_mode = SeekCameraShutterMode.MANUAL
+      note: The app sets manual shutter mode while streaming and never restores automatic mode; that line is commented out (app.py:252).
+
+  examples:
+    csv_output_name:
+      value: thermography-<chipid>.csv
+      src: examples/seekcamera-simple.py:78
+      match: open("thermography-" + camera.chipid + ".csv", "w")
+      note: Written to the working directory and overwritten each time the camera connects.
+    opencv_quit_key:
+      value: q
+      src: examples/seekcamera-opencv.py:155
+      match: key == ord("q")

@@ -63,6 +63,39 @@ cd seekcamera-python
 python3 examples/seekcamera-opencv.py
 ```
 
+### Web streaming app :camera:
+
+`app.py` is a Flask app that streams live thermal video from a USB-connected Seek camera to a web browser.
+
+It needs the Seek Thermal SDK (see [Installation](#installation-open_file_folder)) and a few extra Python packages. From the root of this repository, run
+
+```txt
+pip3 install -e .
+pip3 install flask pillow opencv-python
+python3 app.py
+```
+
+Then open `http://127.0.0.1:5000/home` on the same machine. There is no page at `/`.
+
+To choose a color palette, add the `color` query parameter, for example `/home?color=5`:
+
+| `color` | Palette |
+|---|---|
+| 0 | WHITE_HOT |
+| 1 | BLACK_HOT |
+| 2 | SPECTRA |
+| 3 | PRISM |
+| 4 | TYRIAN (default) |
+| 5 | IRON |
+| 6 | AMBER |
+| 7 | HI |
+| 8 | GREEN |
+| 9-13 | USER_0 to USER_4 |
+
+The `/video` route serves the raw MJPEG stream and accepts the same `color` parameter.
+
+The app sets the camera's shutter to manual mode while streaming. It runs Flask's development server with debug mode on, so do not expose it to an untrusted network.
+
 ### API documentation :brain:
 
 API documentation is provided as standard Python docstrings.
@@ -163,7 +196,7 @@ The minimum SDK runtime version for each stable release of the Python language b
     </tr>
     <tr>
       <td>1.1.1</td>
-      <td>4.1.0</td>
+      <td>4.2.0</td>
     </tr>
   </tbody>
 </table>
